@@ -1,15 +1,19 @@
 package cl.losmaestros.users.dto;
 
-import cl.losmaestros.users.model.Rol;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserResponseDTO{
-    private String nombre;
+public class UserResponseDTO {
+    private String rut;
+    private String name;
+    private String position;
     private String email;
-    private Rol rol;
+    private String phone;
+    private String status;
 }
