@@ -22,6 +22,10 @@ spring:
         jwt:
           issuer-uri: https://dev-vx0d4nhti2zb58wx.us.auth0.com/
           audiences: https://api.ferreteria.com
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration
 
 auth0:
   domain: dev-vx0d4nhti2zb58wx.us.auth0.com
