@@ -2,52 +2,49 @@ package cl.losmaestros.users.controller;
 
 import cl.losmaestros.users.dto.UserRequestDTO;
 import cl.losmaestros.users.dto.UserResponseDTO;
-import cl.losmaestros.users.model.Rol;
 import cl.losmaestros.users.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/users")
 @RequiredArgsConstructor
-public class UserController{
+public class UserController {
+
     private final UserService userService;
 
-    //obtener todos los usuarios
-    @GetMapping
-    public ResponseEntity<List<UserResponseDTO>>getUsers(){
+    // --- Endpoints de Administración (/api/admin/employees -> /admin/employees) ---
+
+    @GetMapping("/admin/employees")
+    public ResponseEntity<List<UserResponseDTO>> getUsers() {
         return ResponseEntity.ok(userService.getAll());
     }
 
-    //obtener todos los usuarios por su rol
-    @GetMapping("rol/{rol}")
-    public ResponseEntity<List<UserResponseDTO>> getUsersByRol(@PathVariable Rol rol){
-        return ResponseEntity.ok(userService.getByRol(rol));
+    @GetMapping("/admin/employees/{rut}")
+    public ResponseEntity<UserResponseDTO> getUserByRut(@PathVariable String rut) {
+        return ResponseEntity.ok(userService.getByRut(rut));
     }
 
-    //obtener usuario por su correo
-    @GetMapping("correo/{correo}")
-    public ResponseEntity<UserResponseDTO> getByCorreo(@PathVariable String correo){
-        return ResponseEntity.ok(userService.getByMail(correo));
+    @PostMapping("/admin/employees")
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.save(dto));
     }
-    //crear un nuevo usuario
-    @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO dto){
-        return ResponseEntity.status(201).body(userService.save(dto));
+
+    @PutMapping("/admin/employees/{rut}")
+    public ResponseEntity<UserResponseDTO> updateUser(
+            @PathVariable String rut,
+            @Valid @RequestBody UserRequestDTO dto
+    ) {
+        return ResponseEntity.ok(userService.update(rut, dto));
     }
-    //actualizar un usuario
-    @PutMapping("correo/{correo}")
-    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable String correo, @Valid @RequestBody UserRequestDTO dto){
-        return ResponseEntity.ok(userService.update(correo, dto));
-    }
-    //borrar un usuario por su correo
-    @DeleteMapping("correo/{correo}")
-    public ResponseEntity<Void> deleteUser(@PathVariable String correo){
-        userService.deleteByCorreo(correo);
+
+    @DeleteMapping("/admin/employees/{rut}")
+    public ResponseEntity<Void> deleteUser(@PathVariable String rut) {
+        userService.deleteByRut(rut);
         return ResponseEntity.noContent().build();
     }
 }
