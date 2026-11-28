@@ -1,33 +1,38 @@
 package cl.losmaestros.users.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "users")
 @Data
+@Builder
 @NoArgsConstructor
-public class User{
+@AllArgsConstructor
+public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(nullable = false, unique = true, length = 15)
+    private String rut;
 
-    @Column(nullable = false,length = 100)
-    private String nombre;
+    @Column(nullable = false, length = 100)
+    private String name;
 
-    @Column(nullable = false,length = 150,unique = true)
-    private String correo;
+    @Column(nullable = false, length = 50)
+    private String position;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Rol rol;
+    @Column(nullable = false, unique = true, length = 120)
+    private String email;
 
-    public User(String nombre, String correo, Rol rol){
-        this.nombre = nombre;
-        this.correo = correo;
-        this.rol = rol;
-    }
+    @Column(nullable = false, length = 20)
+    private String phone;
 
+    @Column(nullable = false, length = 20)
+    private String status;
 }
