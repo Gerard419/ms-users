@@ -123,8 +123,8 @@ public class Auth0ManagementService {
     }
 
     // POST /dbconnections/change_password
-    // Auth0 envía al usuario el correo "Change Password" para que defina su contraseña.
-    // Es un endpoint público: usa el client_id de la SPA, no el token de Management.
+    // Auth0 envía al usuario el correo "Change Password" para que defina su contraseña!
+    // este es un endpoint público: se usa el client_id de la SPA, no el token de Management!
     public void sendPasswordSetupEmail(String email) {
         if (spaClientId == null || spaClientId.isBlank()) {
             throw new IllegalStateException("auth0.spa-client-id (AUTH0_SPA_CLIENT_ID) no está configurado.");

@@ -27,7 +27,7 @@ public class UserService {
     private final Auth0ManagementService auth0Service;
 
     // Contraseña temporal que cumple la política de Auth0, incluye los 4 tipos
-    // de caracteres y nunca repite el mismo carácter 3 veces seguidas
+    // de caracteres y nunca repite el mismo carácter 3 veces seguidas -.-
     private static String generateTempPassword() {
         StringBuilder sb = new StringBuilder(TEMP_PASSWORD_LENGTH);
         for (String set : new String[]{UPPER, LOWER, DIGITS, SPECIAL}) {
