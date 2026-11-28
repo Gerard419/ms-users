@@ -8,15 +8,39 @@ import cl.losmaestros.users.service.Auth0ManagementService.Auth0User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
 
+    private static final SecureRandom RNG = new SecureRandom();
+    private static final String UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String LOWER = "abcdefghijkmnpqrstuvwxyz";
+    private static final String DIGITS = "23456789";
+    private static final String SPECIAL = "!@#$%^&*-_";
+    private static final String ALL_CHARS = UPPER + LOWER + DIGITS + SPECIAL;
+    private static final int TEMP_PASSWORD_LENGTH = 24;
+
     private final Auth0ManagementService auth0Service;
+
+    // Contraseña temporal que cumple la política de Auth0, incluye los 4 tipos
+    // de caracteres y nunca repite el mismo carácter 3 veces seguidas
+    private static String generateTempPassword() {
+        StringBuilder sb = new StringBuilder(TEMP_PASSWORD_LENGTH);
+        for (String set : new String[]{UPPER, LOWER, DIGITS, SPECIAL}) {
+            sb.append(set.charAt(RNG.nextInt(set.length())));
+        }
+        while (sb.length() < TEMP_PASSWORD_LENGTH) {
+            char c = ALL_CHARS.charAt(RNG.nextInt(ALL_CHARS.length()));
+            int n = sb.length();
+            if (n >= 2 && sb.charAt(n - 1) == c && sb.charAt(n - 2) == c) continue;
+            sb.append(c);
+        }
+        return sb.toString();
+    }
 
     public List<UserResponseDTO> getAll() {
         return auth0Service.getAllUsers().stream()
@@ -35,8 +59,9 @@ public class UserService {
         if (exists) {
             throw new UserAlreadyExistsException("El RUT " + dto.getRut() + " ya está registrado.");
         }
-        String tempPassword = "Tmp#" + UUID.randomUUID().toString().substring(0, 8) + "A1";
+        String tempPassword = generateTempPassword();
         Auth0User created = auth0Service.createUser(dto, tempPassword);
+        auth0Service.sendPasswordSetupEmail(dto.getEmail());
         return mapToDTO(created);
     }
 
@@ -78,7 +103,7 @@ public class UserService {
         return UserResponseDTO.builder()
                 .rut(String.valueOf(meta.getOrDefault("rut", "")))
                 .name(auth0User.name() != null ? auth0User.name() : "")
-                .position(String.valueOf(meta.getOrDefault("position", "Vendedor")))
+                .position(String.valueOf(meta.getOrDefault("position", "Cliente")))
                 .email(auth0User.email() != null ? auth0User.email() : "")
                 .phone(String.valueOf(meta.getOrDefault("phone", "")))
                 .status(blocked ? "Inactivo" : String.valueOf(meta.getOrDefault("status", "Activo")))

@@ -29,14 +29,14 @@ spring:
 
 auth0:
   domain: dev-vx0d4nhti2zb58wx.us.auth0.com
+  spa-client-id: ${AUTH0_SPA_CLIENT_ID:}
   management:
     client-id: ${AUTH0_MGMT_CLIENT_ID}
     client-secret: ${AUTH0_MGMT_CLIENT_SECRET}
     audience: https://dev-vx0d4nhti2zb58wx.us.auth0.com/api/v2/
   roles:
-    admin: ${AUTH0_ROLE_ADMIN_ID:rol_admin_id}
-    vendedor: ${AUTH0_ROLE_VENDEDOR_ID:rol_vendedor_id}
-    usuario: ${AUTH0_ROLE_USUARIO_ID:rol_usuario_id}
+    admin: ${AUTH0_ROLE_ADMIN_ID:rol_UDboQ1qqwrUhAiHi}
+    cliente: ${AUTH0_ROLE_CLIENTE_ID:rol_9MyYW4iky4U32daz}
 
 springdoc:
   api-docs:
