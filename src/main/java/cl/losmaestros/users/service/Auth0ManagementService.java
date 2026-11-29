@@ -21,7 +21,10 @@ public class Auth0ManagementService {
     private final String clientId;
     private final String clientSecret;
     private final String audience;
+    private final String spaClientId;
     private final Map<String, String> roleMap;
+
+    private static final String DB_CONNECTION = "Username-Password-Authentication";
 
     private String cachedToken;
     private Instant tokenExpiry = Instant.EPOCH;
@@ -47,19 +50,19 @@ public class Auth0ManagementService {
             @Value("${auth0.management.client-secret}") String clientSecret,
             @Value("${auth0.management.audience}") String audience,
             @Value("${auth0.roles.admin}") String adminRoleId,
-            @Value("${auth0.roles.vendedor}") String vendedorRoleId,
-            @Value("${auth0.roles.usuario}") String usuarioRoleId
+            @Value("${auth0.roles.cliente}") String clienteRoleId,
+            @Value("${auth0.spa-client-id:}") String spaClientId
     ) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.audience = audience;
+        this.spaClientId = spaClientId;
         this.restClient = RestClient.builder()
                 .baseUrl("https://" + domain)
                 .build();
         this.roleMap = Map.of(
                 "ADMIN", adminRoleId,
-                "VENDEDOR", vendedorRoleId,
-                "USUARIO", usuarioRoleId
+                "CLIENTE", clienteRoleId
         );
     }
 
@@ -98,7 +101,7 @@ public class Auth0ManagementService {
     // POST /api/v2/users
     public Auth0User createUser(UserRequestDTO dto, String tempPassword) {
         Map<String, Object> body = new HashMap<>();
-        body.put("connection", "Username-Password-Authentication");
+        body.put("connection", DB_CONNECTION);
         body.put("email", dto.getEmail());
         body.put("name", dto.getName());
         body.put("password", tempPassword);
@@ -117,6 +120,25 @@ public class Auth0ManagementService {
             syncUserRole(created.user_id(), dto.getPosition());
         }
         return created;
+    }
+
+    // POST /dbconnections/change_password
+    // Auth0 envía al usuario el correo "Change Password" para que defina su contraseña!
+    // este es un endpoint público: se usa el client_id de la SPA, no el token de Management!
+    public void sendPasswordSetupEmail(String email) {
+        if (spaClientId == null || spaClientId.isBlank()) {
+            throw new IllegalStateException("auth0.spa-client-id (AUTH0_SPA_CLIENT_ID) no está configurado.");
+        }
+        restClient.post()
+                .uri("/dbconnections/change_password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "client_id", spaClientId,
+                        "email", email,
+                        "connection", DB_CONNECTION
+                ))
+                .retrieve()
+                .toBodilessEntity();
     }
 
     // PATCH /api/v2/users/{user_id}
@@ -150,11 +172,9 @@ public class Auth0ManagementService {
 
     // GET, DELETE y POST /api/v2/users/{user_id}/roles
     public void syncUserRole(String auth0UserId, String position) {
-        String key = position.toUpperCase().contains("ADMIN") ? "ADMIN"
-                : position.toUpperCase().contains("VENDEDOR") ? "VENDEDOR"
-                : "USUARIO";
+        String key = position.toUpperCase().contains("ADMIN") ? "ADMIN" : "CLIENTE";
         String targetRoleId = roleMap.get(key);
-        if (targetRoleId == null || targetRoleId.startsWith("rol_")) return;
+        if (targetRoleId == null || targetRoleId.isBlank()) return;
 
         String token = getManagementToken();
 

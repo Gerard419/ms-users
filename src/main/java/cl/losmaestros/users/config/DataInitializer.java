@@ -20,9 +20,8 @@ public class DataInitializer /*implements CommandLineRunner*/{
             return;
         }
         log.info(">>> DataInitializer: BD vacia detectada, insertando datos de prueba...");
-        userRepository.save(new User("12121212-2","Cliente987","Usuario","cliente@correo.com","967356373","Activo"));
+        userRepository.save(new User("12121212-2","Cliente987","Cliente","cliente@correo.com","967356373","Activo"));
         userRepository.save(new User("12332145-6","Admin987","Admin","admin@losmaestros.cl","952784672","Activo"));
-        userRepository.save(new User("98732165-3","Vendedor987","Vendedor","vendedor@losmaestros.cl","973482831","Activo"));
         log.info(">>> DataInitializer: Usuarios insertados correctamente");
     }*/
 }
